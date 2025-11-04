@@ -1,0 +1,86 @@
+#include <iostream>
+#include <cmath>
+#include <string>
+using namespace std;
+
+struct Taxi {
+    int id;
+    float x, y;        // Location coordinates
+    bool available;    // Availability status
+};
+
+float distance(float x1, float y1, float x2, float y2) {
+    return sqrt((x1 - x2)*(x1 - x2) + (y1 - y2)*(y1 - y2));
+}
+
+int main() {
+    int n;
+    cout << "Enter number of taxis: ";
+    cin >> n;
+
+    Taxi taxis[50];  // Maximum 50 taxis
+    for (int i = 0; i < n; i++) {
+        taxis[i].id = i + 1;
+        cout << "Enter location (x y) for Taxi " << taxis[i].id << ": ";
+        cin >> taxis[i].x >> taxis[i].y;
+        taxis[i].available = true;
+    }
+
+    int choice;
+    do {
+        cout << "\n1. Request Taxi\n2. Complete Ride\n3. Show Taxi Status\n4. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            float cx, cy;
+            cout << "Enter Customer Location (x y): ";
+            cin >> cx >> cy;
+
+            int nearestTaxi = -1;
+            float minDist = 9999;
+
+            for (int i = 0; i < n; i++) {
+                if (taxis[i].available) {
+                    float d = distance(cx, cy, taxis[i].x, taxis[i].y);
+                    if (d < minDist) {
+                        minDist = d;
+                        nearestTaxi = i;
+                    }
+                }
+            }
+
+            if (nearestTaxi != -1) {
+                cout << "Taxi " << taxis[nearestTaxi].id << " assigned to customer.\n";
+                taxis[nearestTaxi].available = false;
+            } else {
+                cout << "No available taxis right now.\n";
+            }
+        }
+
+        else if (choice == 2) {
+            int tid;
+            cout << "Enter Taxi ID to mark ride complete: ";
+            cin >> tid;
+            if (tid > 0 && tid <= n) {
+                taxis[tid - 1].available = true;
+                cout << "Taxi " << tid << " is now available.\n";
+            } else {
+                cout << "Invalid Taxi ID.\n";
+            }
+        }
+
+        else if (choice == 3) {
+            cout << "\nTaxi Status:\n";
+            cout << "ID\tLocation(x,y)\tStatus\n";
+            for (int i = 0; i < n; i++) {
+                cout << taxis[i].id << "\t(" << taxis[i].x << "," << taxis[i].y << ")\t";
+                cout << (taxis[i].available ? "Available" : "Busy") << endl;
+            }
+        }
+
+    } while (choice != 4);
+
+    cout << "Exiting Taxi Dispatch System...\n";
+return 0;
+}
